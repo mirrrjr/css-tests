@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flexbox testi</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <a href="../index.html" class="back-link">← Bosh sahifa</a>
+    <main class="card">
+        <header class="card-header">
+            <h1>Flexbox testi</h1>
+            <span class="counter" id="counter">1 / 10</span>
+        </header>
+
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <section id="quiz">
+            <p class="question" id="question"></p>
+            <div class="options" id="options"></div>
+            <p class="feedback" id="feedback"></p>
+            <div class="actions">
+                <button class="btn secondary" id="skipBtn" type="button">O'tkazib yuborish</button>
+                <button class="btn" id="nextBtn" type="button" disabled>Keyingi</button>
+            </div>
+        </section>
+
+        <section class="result hidden" id="result">
+            <div class="score" id="score"></div>
+            <p class="grade" id="grade"></p>
+            <div class="review" id="review"></div>
+            <button class="btn" id="restartBtn" type="button">Qayta boshlash</button>
+        </section>
+    </main>
+
+    <script>
+        const questions = [
+            {
+                text: "Flex konteynerni yaratish uchun qaysi xususiyat ishlatiladi?",
+                options: ["display: block", "display: flex", "float: flex", "position: flex"],
+                answer: 1,
+                explanation: "display: flex ota elementni flex konteynerga aylantiradi."
+            },
+            {
+                text: "flex-direction ning default qiymati qaysi?",
+                options: ["column", "row", "row-reverse", "wrap"],
+                answer: 1,
+                explanation: "Default qiymat row — elementlar chapdan o'ngga joylashadi."
+            },
+            {
+                text: "justify-content: space-between nima qiladi?",
+                options: [
+                    "Hamma elementlarni markazga yig'adi",
+                    "Birinchi va oxirgi elementni chetga qo'yadi, orasini teng bo'ladi",
+                    "Elementlar orasidagi bo'shliqni yo'q qiladi",
+                    "Elementlarni teskari tartibga qo'yadi"
+                ],
+                answer: 1,
+                explanation: "space-between chetki elementlarni chetga, qolganlarini esa orasiga teng taqsimlaydi."
+            },
+            {
+                text: "align-items qaysi o'qda ishlaydi?",
+                options: [
+                    "Faqat asosiy (main) o'qda",
+                    "Ko'ndalang (cross) o'qda",
+                    "Ikkala o'qda bir vaqtda, lekin faqat grid'da",
+                    "Faqat birinchi elementda"
+                ],
+                answer: 1,
+                explanation: "align-items elementlarni ko'ndalang (cross) o'q bo'ylab tekislaydi."
+            },
+            {
+                text: "align-content qachon ta'sir qiladi?",
+                options: [
+                    "Har doim, konteyner bitta qatorda bo'lsa ham",
+                    "Faqat flex-wrap: wrap bo'lib, bir nechta qator bo'lganda",
+                    "Faqat flex-direction: column bo'lganda",
+                    "Faqat elementga width berilganda"
+                ],
+                answer: 1,
+                explanation: "align-content qatorlar guruhini boshqaradi, shuning uchun bir nechta qator kerak."
+            },
+            {
+                text: "order xususiyatining default qiymati qanday?",
+                options: ["1", "-1", "0", "auto"],
+                answer: 2,
+                explanation: "order default holatda 0 bo'ladi. Kichikroq son oldinroq chiqadi."
+            },
+            {
+                text: "flex-shrink ning default qiymati nechaga teng?",
+                options: ["0", "1", "2", "auto"],
+                answer: 1,
+                explanation: "Default 1 — elementlar joy yetmasa torayadi."
+            },
+            {
+                text: "flex: 1 qisqa yozuvi qaysi uchta xususiyatga teng?",
+                options: [
+                    "flex-grow: 1; flex-shrink: 1; flex-basis: 0%",
+                    "flex-grow: 0; flex-shrink: 0; flex-basis: auto",
+                    "flex-grow: 1; flex-shrink: 0; flex-basis: 100%",
+                    "flex-grow: 1; flex-shrink: 1; flex-basis: auto"
+                ],
+                answer: 0,
+                explanation: "flex: 1 — bu flex: 1 1 0%. Qolgan joyni teng bo'lib oladi."
+            },
+            {
+                text: "flex-direction: column bo'lsa, justify-content qaysi o'q bo'ylab ishlaydi?",
+                options: [
+                    "Gorizontal (ko'ndalang)",
+                    "Vertikal (asosiy o'q)",
+                    "Ikkala o'qda",
+                    "Hech qaysi o'qda"
+                ],
+                answer: 1,
+                explanation: "column da asosiy o'q vertikal bo'ladi, shuning uchun justify-content vertikal ishlaydi."
+            },
+            {
+                text: "align-self nima qiladi?",
+                options: [
+                    "Barcha elementlarni tekislaydi",
+                    "Faqat bitta elementni boshqa tekislaydi",
+                    "Elementlar orasidagi bo'shliqni belgilaydi",
+                    "Flex konteynerni yo'q qiladi"
+                ],
+                answer: 1,
+                explanation: "align-self bitta elementning tekislanishini align-items'dan ajratadi."
+            }
+        ];
+
+        const questionEl = document.getElementById("question");
+        const optionsEl = document.getElementById("options");
+        const feedbackEl = document.getElementById("feedback");
+        const counterEl = document.getElementById("counter");
+        const progressBar = document.getElementById("progressBar");
+        const nextBtn = document.getElementById("nextBtn");
+        const skipBtn = document.getElementById("skipBtn");
+        const quizEl = document.getElementById("quiz");
+        const resultEl = document.getElementById("result");
+        const scoreEl = document.getElementById("score");
+        const gradeEl = document.getElementById("grade");
+        const reviewEl = document.getElementById("review");
+        const restartBtn = document.getElementById("restartBtn");
+
+        const letters = ["A", "B", "C", "D"];
+        let current = 0;
+        let score = 0;
+        let answered = false;
+        const log = [];
+
+        function render() {
+            const q = questions[current];
+            answered = false;
+            questionEl.textContent = q.text;
+            counterEl.textContent = `${current + 1} / ${questions.length}`;
+            progressBar.style.width = `${(current / questions.length) * 100}%`;
+            feedbackEl.textContent = "";
+            feedbackEl.className = "feedback";
+            nextBtn.disabled = true;
+            nextBtn.textContent = current === questions.length - 1 ? "Yakunlash" : "Keyingi";
+
+            optionsEl.innerHTML = "";
+            q.options.forEach((text, index) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option";
+                btn.innerHTML = `<span class="letter">${letters[index]}</span><span>${text}</span>`;
+                btn.addEventListener("click", () => choose(index));
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function choose(index) {
+            if (answered) return;
+            answered = true;
+            const q = questions[current];
+            const buttons = optionsEl.querySelectorAll(".option");
+            buttons.forEach((b) => (b.disabled = true));
+
+            const isCorrect = index === q.answer;
+            if (isCorrect) {
+                score++;
+                buttons[index].classList.add("correct");
+                feedbackEl.textContent = "To'g'ri! " + q.explanation;
+                feedbackEl.classList.add("ok");
+            } else {
+                buttons[index].classList.add("wrong");
+                buttons[q.answer].classList.add("correct");
+                feedbackEl.textContent = "Noto'g'ri. " + q.explanation;
+                feedbackEl.classList.add("no");
+            }
+
+            log[current] = { correct: isCorrect, chosen: index };
+            nextBtn.disabled = false;
+        }
+
+        function skip() {
+            if (answered) return;
+            log[current] = { correct: false, chosen: null };
+            goNext();
+        }
+
+        function goNext() {
+            if (current < questions.length - 1) {
+                current++;
+                render();
+            } else {
+                finish();
+            }
+        }
+
+        function finish() {
+            quizEl.classList.add("hidden");
+            resultEl.classList.remove("hidden");
+            progressBar.style.width = "100%";
+
+            const percent = Math.round((score / questions.length) * 100);
+            scoreEl.textContent = `${score} / ${questions.length}`;
+
+            let grade;
+            if (percent >= 90) grade = "Ajoyib! Flexboxni a'lo darajada bilasiz.";
+            else if (percent >= 70) grade = "Yaxshi natija. Bir-ikki mavzuni qayta ko'rib chiqing.";
+            else if (percent >= 50) grade = "Qoniqarli. Flexbox mavzularini yana bir bor takrorlang.";
+            else grade = "Mavzuni qaytadan o'rganish tavsiya etiladi.";
+            gradeEl.textContent = `${percent}% — ${grade}`;
+
+            reviewEl.innerHTML = "";
+            questions.forEach((q, i) => {
+                const entry = log[i];
+                const item = document.createElement("div");
+                const ok = entry && entry.correct;
+                item.className = `review-item ${ok ? "ok" : "no"}`;
+                const status = ok ? "✔" : "✘";
+                item.textContent = `${status} ${i + 1}. ${q.text}`;
+                reviewEl.appendChild(item);
+            });
+        }
+
+        function restart() {
+            current = 0;
+            score = 0;
+            answered = false;
+            log.length = 0;
+            resultEl.classList.add("hidden");
+            quizEl.classList.remove("hidden");
+            render();
+        }
+
+        nextBtn.addEventListener("click", goNext);
+        skipBtn.addEventListener("click", skip);
+        restartBtn.addEventListener("click", restart);
+
+        render();
+    </script>
+</body>
+
+</html>

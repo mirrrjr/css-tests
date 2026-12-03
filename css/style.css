@@ -1,0 +1,525 @@
+/* ---------- 1. Ranglar (dizayn tokenlari) ---------- */
+:root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --border: #e5e7eb;
+    --ok: #16a34a;
+    --ok-bg: #dcfce7;
+    --bad: #dc2626;
+    --bad-bg: #fee2e2;
+    --hero-from: #4f46e5;
+    --hero-via: #7c3aed;
+    --hero-to: #db2777;
+    --shadow: 0 10px 30px rgba(17, 24, 39, 0.08);
+    --radius: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0f1220;
+        --card: #171c2e;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --primary: #818cf8;
+        --primary-hover: #a5b4fc;
+        --primary-soft: #1f2640;
+        --border: #2a3147;
+        --ok: #4ade80;
+        --ok-bg: #14532d;
+        --bad: #f87171;
+        --bad-bg: #7f1d1d;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+}
+
+/* ---------- 2. Asos ---------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 40px 16px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+/* Bosh sahifa (hub) uchun: to'liq kenglikdagi sarlavha */
+body.hub {
+    padding: 0;
+}
+
+h1,
+h2,
+h3 {
+    line-height: 1.25;
+}
+
+header h1 {
+    margin: 0 0 4px;
+    font-size: 1.6rem;
+}
+
+header p {
+    margin: 0 0 16px;
+    color: var(--muted);
+}
+
+/* ---------- 3. Yordamchi klasslar ---------- */
+.hidden {
+    display: none !important;
+}
+
+.back-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 999;
+    font: 600 14px system-ui, -apple-system, sans-serif;
+    color: var(--primary);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.back-link:hover {
+    border-color: var(--primary);
+}
+
+/* ---------- 4. Konteyner va karta ---------- */
+.container {
+    max-width: 720px;
+    margin: 32px auto;
+    width: 100%;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 720px;
+    margin: 32px auto;
+}
+
+/* Test sahifasining yuqori qismi (sarlavha va hisoblagich) */
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* ---------- 5. Progress va hisoblagich ---------- */
+.progress {
+    height: 8px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0;
+    background: var(--primary);
+    transition: width 0.3s ease;
+}
+
+.meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.counter {
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+/* ---------- 6. Savol ---------- */
+.topic {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 0.8rem;
+    background: var(--primary-soft);
+    color: var(--primary);
+    padding: 2px 10px;
+    border-radius: 999px;
+}
+
+.question {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+pre {
+    margin: 0;
+    background: #111827;
+    color: #e5e7eb;
+    padding: 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.9rem;
+}
+
+/* ---------- 7. Variantlar ---------- */
+.options {
+    display: grid;
+    gap: 10px;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 1rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.option:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+}
+
+.option:disabled {
+    cursor: default;
+}
+
+.option .letter {
+    flex: 0 0 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.option.correct {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+}
+
+.option.correct .letter {
+    background: var(--ok);
+    color: #fff;
+}
+
+.option.wrong {
+    background: var(--bad-bg);
+    border-color: var(--bad);
+}
+
+.option.wrong .letter {
+    background: var(--bad);
+    color: #fff;
+}
+
+/* ---------- 8. Izoh (feedback) ---------- */
+.feedback {
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+/* Matn bo'sh bo'lsa, izoh blokini yashiramiz */
+.feedback:empty {
+    display: none;
+}
+
+.feedback.ok {
+    background: var(--ok-bg);
+}
+
+.feedback.bad,
+.feedback.no {
+    background: var(--bad-bg);
+}
+
+/* ---------- 9. Tugmalar ---------- */
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 11px 22px;
+    border: none;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+}
+
+.btn:hover:not(:disabled) {
+    background: var(--primary-hover);
+}
+
+.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.btn.secondary {
+    background: var(--border);
+    color: var(--text);
+}
+
+.btn.secondary:hover:not(:disabled) {
+    background: var(--muted);
+    color: #fff;
+}
+
+/* ---------- 10. Natija ---------- */
+.result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+}
+
+.score {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1.1;
+}
+
+.grade {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.breakdown {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.breakdown td {
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--border);
+}
+
+.breakdown td:last-child {
+    text-align: right;
+    font-weight: 600;
+}
+
+.review {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+}
+
+.review-item {
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.review-item.ok {
+    background: var(--ok-bg);
+}
+
+.review-item.no {
+    background: var(--bad-bg);
+}
+
+/* ---------- 11. Bosh sahifa (hub) ---------- */
+.hero {
+    background: linear-gradient(135deg, var(--hero-from) 0%, var(--hero-via) 50%, var(--hero-to) 100%);
+    color: #fff;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    margin: 0 0 12px;
+    font-size: clamp(2rem, 5vw, 3rem);
+    letter-spacing: -0.02em;
+}
+
+.hero p {
+    margin: 0 auto;
+    max-width: 560px;
+    color: #fff;
+    opacity: 0.9;
+    font-size: 1.05rem;
+}
+
+.hub-container {
+    max-width: 1000px;
+    margin: 56px auto 48px;
+    padding: 0 20px;
+}
+
+.section-title {
+    font-size: 1.25rem;
+    margin: 40px 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+
+.topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.topic-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.topic-card:hover,
+.topic-card:focus-visible {
+    transform: translateY(-4px);
+    border-color: var(--primary);
+    outline: none;
+}
+
+.topic-card.soon {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.topic-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.topic-card h3 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.topic-card p {
+    margin: 0;
+    flex: 1;
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.topic-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+}
+
+.topic-start {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.badge {
+    font-size: 0.75rem;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.site-footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 24px 20px 40px;
+}
+
+/* ---------- 12. Mobil ---------- */
+@media (max-width: 480px) {
+    .card {
+        padding: 20px;
+    }
+
+    .question {
+        font-size: 1rem;
+    }
+
+    .hero {
+        padding: 56px 16px 80px;
+    }
+
+    header h1 {
+        font-size: 1.3rem;
+    }
+}

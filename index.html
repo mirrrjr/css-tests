@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend testlari</title>
+    <meta name="description" content="HTML, CSS va JavaScript mavzulari bo'yicha mustahkamlash testlari">
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body class="hub">
+    <header class="hero">
+        <h1>Frontend testlari</h1>
+        <p>Mavzular bo'yicha savollar bilan o'zingizni sinab ko'ring.</p>
+    </header>
+
+    <main class="hub-container">
+        <h2 class="section-title">Mavzular</h2>
+
+        <!--
+      Yangi test qo'shish uchun quyidagi ro'yxatga bitta obyekt qo'shing:
+      { title, description, file, icon, count, status }
+      status: "ready" (tayyor) yoki "soon" (tez orada)
+      Test fayli shu papkada bo'lishi va style.css ga ulangan bo'lishi kerak.
+    -->
+        <div class="topic-grid" id="topics"></div>
+
+        <footer class="site-footer">
+            Har bir mavzu alohida test sifatida ishlaydi.
+        </footer>
+    </main>
+
+    <script>
+        const topics = [
+            {
+                title: "CSS asoslari",
+                description: "Selectorlar, specificity, box model, positioning, units va boshqa mavzular bo'yicha mustahkamlash testi.",
+                file: "css-asoslari.html",
+                icon: "CSS",
+                count: 35,
+                status: "ready"
+            },
+            {
+                title: "Flexbox asoslari",
+                description: "Flex konteyner, direction, wrap, justify-content, align-items, order, grow, shrink va basis.",
+                file: "flexbox-asoslari.html",
+                icon: "FX",
+                count: 10,
+                status: "ready"
+            }
+        ];
+
+        const container = document.getElementById("topics");
+
+        topics.forEach((t) => {
+            const ready = t.status === "ready";
+            const a = document.createElement("a");
+            a.className = "topic-card" + (ready ? "" : " soon");
+            a.href = ready ? "pages/" + t.file : "#";
+
+            const icon = document.createElement("div");
+            icon.className = "topic-icon";
+            icon.textContent = t.icon;
+
+            const title = document.createElement("h3");
+            title.textContent = t.title;
+
+            const desc = document.createElement("p");
+            desc.textContent = t.description;
+
+            const meta = document.createElement("div");
+            meta.className = "topic-meta";
+
+            const count = document.createElement("span");
+            count.textContent = `${t.count} ta savol`;
+
+            const action = document.createElement("span");
+            action.className = ready ? "topic-start" : "badge";
+            action.textContent = ready ? "Boshlash →" : "Tez orada";
+
+            meta.append(count, action);
+            a.append(icon, title, desc, meta);
+            container.appendChild(a);
+        });
+    </script>
+</body>
+
+</html>

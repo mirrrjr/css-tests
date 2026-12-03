@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS mustahkamlash testi</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <a href="../index.html" class="back-link">← Bosh sahifa</a>
+    <div class="container">
+        <header>
+            <h1>CSS mustahkamlash testi</h1>
+            <p>Selectorlar, box model, positioning, background, units va boshqa mavzular bo'yicha savollar</p>
+        </header>
+
+        <div id="quiz">
+            <div class="progress">
+                <div class="progress-bar" id="bar"></div>
+            </div>
+            <div class="meta">
+                <span id="counter"></span>
+                <span id="scoreNow"></span>
+            </div>
+
+            <div class="card">
+                <span class="topic" id="topic"></span>
+                <p class="question" id="question"></p>
+                <pre id="code" class="hidden"></pre>
+                <div class="options" id="options"></div>
+                <div class="feedback" id="feedback"></div>
+                <div class="actions">
+                    <button class="btn" id="nextBtn" disabled>Keyingisi</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="result" class="card result hidden">
+            <h2>Natija</h2>
+            <div class="score" id="finalScore"></div>
+            <p id="message"></p>
+            <table class="breakdown" id="breakdown"></table>
+            <button class="btn" id="restartBtn">Qayta boshlash</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                topic: "Selectorlar",
+                question: "Qaysi selector eng yuqori specificity ga ega?",
+                options: [".card", "#header", "div", "*"],
+                answer: 1,
+                explanation: "ID selector (#header) eng yuqori specificity ga ega. Class ikkinchi, element selector esa eng past."
+            },
+            {
+                topic: "Selectorlar",
+                question: "Universal selector qaysi belgi bilan yoziladi?",
+                options: ["#", ".", "*", "&"],
+                answer: 2,
+                explanation: "Universal selector * belgisi bilan yoziladi va barcha elementlarga ta'sir qiladi."
+            },
+            {
+                topic: "Comments",
+                question: "CSS da izoh (comment) qanday yoziladi?",
+                options: ["// izoh", "<!-- izoh -->", "/* izoh */", "# izoh"],
+                answer: 2,
+                explanation: "CSS da izoh /* ... */ ko'rinishida yoziladi. // va <!-- --> CSS da ishlamaydi."
+            },
+            {
+                topic: "Specificity",
+                question: "Qaysi selector kuchliroq?",
+                code: "/* 1 */  .link\n/* 2 */  #nav .link a",
+                options: ["1-chi (.link)", "2-chi (#nav .link a)", "Ikkalasi teng", "Aniqlab bo'lmaydi"],
+                answer: 1,
+                explanation: "2-chi selector bitta ID, bitta class va bitta element o'z ichiga oladi. Bu 1-chidan ancha yuqori specificity beradi."
+            },
+            {
+                topic: "Specificity",
+                question: "Bir xil specificity bo'lsa, qaysi qoida ustun turadi?",
+                options: ["Yuqorida yozilgani", "Pastda yozilgani", "Tasodifiy", "Qisqaroq qoida"],
+                answer: 1,
+                explanation: "Specificity teng bo'lsa, CSS faylda pastda yozilgan qoida ustun keladi (cascade)."
+            },
+            {
+                topic: "Inheritance",
+                question: "Qaysi xususiyat odatda ota elementdan bolaga meros bo'lib o'tadi?",
+                options: ["margin", "padding", "border", "color"],
+                answer: 3,
+                explanation: "color, font-family, line-height kabi matn xususiyatlari meros bo'lib o'tadi. margin, padding, border esa meros bo'lmaydi."
+            },
+            {
+                topic: "Combinators",
+                question: "\"div p\" selectori nimani tanlaydi?",
+                options: [
+                    "div ichidagi barcha p (chuqurlikdan qat'i nazar)",
+                    "Faqat div ning bevosita farzandi bo'lgan p",
+                    "div dan keyin darhol kelgan p",
+                    "p ichidagi div"
+                ],
+                answer: 0,
+                explanation: "Bo'sh joy (descendant combinator) barcha avlodlarni tanlaydi. Bevosita farzand uchun div > p yoziladi."
+            },
+            {
+                topic: "Combinators",
+                question: "\"ul > li\" selectori-chi?",
+                options: [
+                    "ul ichidagi barcha li, chuqurligidan qat'i nazar",
+                    "ul ning faqat bevosita farzand li elementlari",
+                    "ul dan keyin kelgan li",
+                    "li ichidagi ul"
+                ],
+                answer: 1,
+                explanation: "> (child combinator) faqat bevosita farzandlarni tanlaydi."
+            },
+            {
+                topic: "Combinators",
+                question: "\"h2 + p\" selectori nimani tanlaydi?",
+                options: [
+                    "h2 dan keyin darhol kelgan birinchi p",
+                    "h2 dan keyin kelgan barcha p",
+                    "h2 ichidagi p",
+                    "h2 dan oldin kelgan p"
+                ],
+                answer: 0,
+                explanation: "+ (adjacent sibling) faqat darhol keyingi aka-ukka ta'sir qiladi."
+            },
+            {
+                topic: "Combinators",
+                question: "\"h2 ~ p\" selectori nimani tanlaydi?",
+                options: [
+                    "Faqat h2 dan keyingi birinchi p",
+                    "h2 bilan bir xil ota ichida h2 dan keyin kelgan barcha p",
+                    "Barcha p elementlar",
+                    "h2 ichidagi barcha p"
+                ],
+                answer: 1,
+                explanation: "~ (general sibling) bir xil ota ichida, keyin kelgan barcha aka-ukalarni tanlaydi."
+            },
+            {
+                topic: "Classes",
+                question: "\"button.primary.large\" selectori qanday elementni tanlaydi?",
+                options: [
+                    "button yoki primary yoki large klassi bo'lgan har qanday element",
+                    "Faqat ham button, ham primary, ham large klassiga ega bo'lgan button",
+                    "primary klassli button ichidagi large",
+                    "Hech narsa"
+                ],
+                answer: 1,
+                explanation: "Birlashtirilgan selectorlarda barcha shartlar bir vaqtda bajarilishi kerak. Bo'shliq yo'q, shuning uchun bir element ustida."
+            },
+            {
+                topic: "Class, ID, important",
+                question: "!important nima uchun ishlatiladi va nima kamchiligi bor?",
+                options: [
+                    "Kodni tezlashtiradi, kamchilik yo'q",
+                    "Qoidani eng yuqori ustunlikka chiqaradi, lekin uni boshqarishni qiyinlashtiradi",
+                    "Faqat ID selectorlar bilan ishlaydi",
+                    "Izoh vazifasini bajaradi"
+                ],
+                answer: 1,
+                explanation: "!important ustunlik beradi, lekin kodni tartibsiz qiladi va boshqa qoidalarni yengish qiyin bo'ladi. Imkon qadar ishlatmaslik kerak."
+            },
+            {
+                topic: "Box model",
+                question: "box-sizing: content-box bo'lganda width: 200px, padding: 20px, border yo'q. Elementning umumiy kengligi qancha?",
+                options: ["200px", "220px", "240px", "160px"],
+                answer: 2,
+                explanation: "content-box da padding kenglikka qo'shiladi: 200 + 20 + 20 = 240px."
+            },
+            {
+                topic: "Margin collapsing",
+                question: "Ikki blok elementning vertikal margini 20px va 30px. Ular orasidagi masofa qancha?",
+                options: ["50px", "30px", "20px", "10px"],
+                answer: 1,
+                explanation: "Vertikal marginlar birlashadi (collapse) va katta qiymat qoladi: max(20, 30) = 30px."
+            },
+            {
+                topic: "Shorthands",
+                question: "margin: 10px 20px; qoidasi qanday taqsimlaydi?",
+                options: [
+                    "Hammasiga 10px va 20px",
+                    "top va bottom 10px, left va right 20px",
+                    "top 10px, right 20px, bottom va left 0",
+                    "top va left 10px, bottom va right 20px"
+                ],
+                answer: 1,
+                explanation: "Ikki qiymatli shorthand: birinchisi top/bottom, ikkinchisi left/right uchun."
+            },
+            {
+                topic: "Height, width, min, max",
+                question: "max-width: 600px va width: 100% yozilgan elementning kengligi 400px li ekranda qancha bo'ladi?",
+                options: ["600px", "400px", "100px", "Aniqlab bo'lmaydi"],
+                answer: 1,
+                explanation: "width: 100% ekran (ota) kengligi 400px ga teng bo'ladi. max-width faqat katta bo'lganda cheklaydi."
+            },
+            {
+                topic: "Display",
+                question: "display: inline elementga height: 100px berilsa nima bo'ladi?",
+                options: [
+                    "Balandligi 100px bo'ladi",
+                    "Balandlik ta'sir qilmaydi",
+                    "Element blok bo'lib qoladi",
+                    "Element yo'qoladi"
+                ],
+                answer: 1,
+                explanation: "inline elementlarda width va height ishlamaydi. Ularga o'lcham berish uchun inline-block yoki block kerak."
+            },
+            {
+                topic: "Float",
+                question: "float: left nima qiladi?",
+                options: [
+                    "Elementni o'ng tomonga suradi",
+                    "Elementni chap tomonga suradi, matn esa uning atrofida o'raladi",
+                    "Elementni markazga joylashtiradi",
+                    "Elementni yashiradi"
+                ],
+                answer: 1,
+                explanation: "float elementni oqim (flow) ichidan chiqarib, chap yoki o'ng tomonga suradi, matn esa atrofida joylashadi."
+            },
+            {
+                topic: "Text decoration",
+                question: "Havolaning (a) tagidagi chiziqni olib tashlash uchun qaysi kod to'g'ri?",
+                options: [
+                    "a { text-decoration: none; }",
+                    "a { text-align: none; }",
+                    "a { underline: 0; }",
+                    "a { decoration: off; }"
+                ],
+                answer: 0,
+                explanation: "text-decoration: none havolaning chizig'ini olib tashlaydi."
+            },
+            {
+                topic: "Positioning",
+                question: "position: static bo'lgan elementga top: 20px berilsa nima bo'ladi?",
+                options: [
+                    "Element 20px pastga tushadi",
+                    "top ta'sir qilmaydi",
+                    "Element 20px yuqoriga chiqadi",
+                    "Element fixed bo'lib qoladi"
+                ],
+                answer: 1,
+                explanation: "static pozitsiyada top, left, right, bottom ishlamaydi. Ularni ishlatish uchun relative, absolute, fixed yoki sticky kerak."
+            },
+            {
+                topic: "Relative",
+                question: "position: relative elementni siljitganda uning asl joyi qanday bo'ladi?",
+                options: [
+                    "Bo'sh joy qoladi, element esa boshqa joyda ko'rinadi",
+                    "Element yo'qoladi",
+                    "Boshqa elementlar bo'sh joyga o'tadi",
+                    "Element doim sahifa markazida bo'ladi"
+                ],
+                answer: 0,
+                explanation: "relative elementning asl joyi saqlanib qoladi, element faqat vizual ravishda siljiydi."
+            },
+            {
+                topic: "Absolute",
+                question: "position: absolute element qaysi elementga nisbatan joylashadi?",
+                options: [
+                    "Har doim body ga",
+                    "Eng yaqin positioned (static bo'lmagan) ota elementga",
+                    "Brauzer oynasiga doimiy ravishda",
+                    "Eng yuqori element (html) ga"
+                ],
+                answer: 1,
+                explanation: "absolute element eng yaqin positioned ota-elementga nisbatan joylashadi. Ota positioned bo'lmasa, body ga nisbatan bo'ladi."
+            },
+            {
+                topic: "Fixed va sticky",
+                question: "position: fixed element sahifa scroll qilinganda qayerda qoladi?",
+                options: [
+                    "Scroll bilan birga harakatlanadi",
+                    "Brauzer oynasida o'z joyida qoladi",
+                    "Sahifa oxirida qoladi",
+                    "Yo'qoladi"
+                ],
+                answer: 1,
+                explanation: "fixed element viewport (oyna) ga nisbatan joylashadi va scroll bilan siljimaydi. Navbar uchun ko'p ishlatiladi."
+            },
+            {
+                topic: "Fixed va sticky",
+                question: "position: sticky nima qiladi?",
+                options: [
+                    "Elementni doim o'chiradi",
+                    "Element oddiy oqimda harakatlanadi, lekin belgilangan nuqtaga yetganda 'yopishib' qoladi",
+                    "Elementni absolute ga o'zgartiradi",
+                    "Elementni o'ng tomonga suradi"
+                ],
+                answer: 1,
+                explanation: "sticky elementi normal oqimda joylashadi, lekin scroll qilganda belgilangan chegaraga yetganda o'z joyida 'yopishadi'."
+            },
+            {
+                topic: "Z-index va overflow",
+                question: "z-index qaysi elementlarga ishlaydi?",
+                options: [
+                    "Barcha elementlarga",
+                    "Faqat positioned (relative, absolute, fixed, sticky) elementlarga",
+                    "Faqat inline elementlarga",
+                    "Faqat img elementlarga"
+                ],
+                answer: 1,
+                explanation: "z-index static bo'lmagan (positioned) elementlarda ishlaydi. Qiymat qanchalik katta bo'lsa, element shunchalik yuqorida turadi."
+            },
+            {
+                topic: "Z-index va overflow",
+                question: "overflow: hidden qoida qanday ishlaydi?",
+                options: [
+                    "Ortiqcha kontent yashiriladi",
+                    "Scrollbar chiqadi",
+                    "Element kengayadi",
+                    "Matn qizil rangga o'tadi"
+                ],
+                answer: 0,
+                explanation: "overflow: hidden element chegarasidan chiqib ketgan kontentni yashiradi."
+            },
+            {
+                topic: "Background",
+                question: "background-size: cover nima qiladi?",
+                options: [
+                    "Rasmni asl o'lchamida qoldiradi",
+                    "Rasm elementni to'liq qoplaydi, proporsiya saqlanadi, ortiqcha qismi kesiladi",
+                    "Rasmni takrorlaydi",
+                    "Rasmni butunlay siqadi"
+                ],
+                answer: 1,
+                explanation: "cover elementni to'liq to'ldiradi. Ba'zi qismlari kesilib ketishi mumkin, lekin proporsiya buzilmaydi."
+            },
+            {
+                topic: "Gradient va filters",
+                question: "linear-gradient(to right, red, blue) qanday gradient yaratadi?",
+                options: [
+                    "Yuqoridan pastga, qizildan ko'kka",
+                    "Chapdan o'ngga, qizildan ko'kka",
+                    "Markazdan tashqariga",
+                    "Pastdan yuqoriga, ko'kdan qizilga"
+                ],
+                answer: 1,
+                explanation: "to right yo'nalishni belgilaydi: chapdan o'ngga qarab rang o'zgaradi."
+            },
+            {
+                topic: "Gradient va filters",
+                question: "filter: blur(5px) nima qiladi?",
+                options: [
+                    "Elementni 5px kattalashtiradi",
+                    "Elementni xiralashtiradi (blur)",
+                    "Elementni 5 marta nusxalaydi",
+                    "Elementning rangini o'zgartiradi"
+                ],
+                answer: 1,
+                explanation: "blur() filtri elementni xiralashtiradi. Qiymat qanchalik katta bo'lsa, xiralik shunchalik kuchli bo'ladi."
+            },
+            {
+                topic: "Images",
+                question: "img elementiga object-fit: contain berilsa nima bo'ladi?",
+                options: [
+                    "Rasm to'liq ko'rinadi, proporsiya saqlanadi, bo'sh joy qolishi mumkin",
+                    "Rasm kesiladi va to'ldiradi",
+                    "Rasm cho'ziladi",
+                    "Rasm yo'qoladi"
+                ],
+                answer: 0,
+                explanation: "contain rasmni butunlay ichiga sig'diradi. Proporsiya saqlanadi, ammo bo'sh joy qolishi mumkin."
+            },
+            {
+                topic: "Formalar style",
+                question: "Input maydoni fokus holatida (kursor turganda) rangini o'zgartirish uchun qaysi selector ishlatiladi?",
+                code: "input:focus {\n  border-color: #4f46e5;\n}",
+                options: ["input:hover", "input:focus", "input::focus", "input.focus-on"],
+                answer: 1,
+                explanation: ":focus pseudo-class fokus holatidagi elementni tanlaydi. Bu formalarda juda ko'p ishlatiladi."
+            },
+            {
+                topic: "Units",
+                question: "Ota elementning font-size: 16px. Bola elementda font-size: 2em. Bola elementning font-size qancha?",
+                options: ["2px", "16px", "32px", "8px"],
+                answer: 2,
+                explanation: "em ota elementning font-size iga nisbatan hisoblanadi: 2 × 16 = 32px."
+            },
+            {
+                topic: "Units",
+                question: "html font-size: 16px. padding: 1.5rem qiymati necha pixel?",
+                options: ["15px", "1.5px", "24px", "16px"],
+                answer: 2,
+                explanation: "rem root (html) elementning font-size iga nisbatan hisoblanadi: 1.5 × 16 = 24px."
+            },
+            {
+                topic: "Units",
+                question: "Ota elementning kengligi 500px. Bola elementda width: 50% berilsa, uning kengligi qancha?",
+                options: ["50px", "250px", "500px", "100px"],
+                answer: 1,
+                explanation: "% qiymati ota elementning kengligiga nisbatan hisoblanadi: 50% × 500px = 250px."
+            },
+            {
+                topic: "Units",
+                question: "Element font-size: 20px. Uning padding: 1em qiymati necha pixel?",
+                options: ["1px", "10px", "20px", "16px"],
+                answer: 2,
+                explanation: "em o'z elementining font-size iga nisbatan hisoblanadi (padding uchun ham). 1 × 20px = 20px."
+            }
+        ];
+
+        let current = 0;
+        let score = 0;
+        let answered = false;
+        const results = [];
+
+        const el = id => document.getElementById(id);
+
+        function render() {
+            const q = questions[current];
+            answered = false;
+
+            el("bar").style.width = (current / questions.length * 100) + "%";
+            el("counter").textContent = `Savol ${current + 1} / ${questions.length}`;
+            el("scoreNow").textContent = `To'g'ri: ${score}`;
+            el("topic").textContent = q.topic;
+            el("question").textContent = q.question;
+
+            const codeEl = el("code");
+            if (q.code) {
+                codeEl.textContent = q.code;
+                codeEl.classList.remove("hidden");
+            } else {
+                codeEl.classList.add("hidden");
+            }
+
+            const optionsEl = el("options");
+            optionsEl.innerHTML = "";
+            q.options.forEach((text, i) => {
+                const btn = document.createElement("button");
+                btn.className = "option";
+                btn.textContent = text;
+                btn.addEventListener("click", () => choose(i));
+                optionsEl.appendChild(btn);
+            });
+
+            const fb = el("feedback");
+            fb.className = "feedback";
+            fb.textContent = "";
+
+            const next = el("nextBtn");
+            next.disabled = true;
+            next.textContent = current === questions.length - 1 ? "Natijani ko'rish" : "Keyingisi";
+        }
+
+        function choose(index) {
+            if (answered) return;
+            answered = true;
+
+            const q = questions[current];
+            const buttons = el("options").querySelectorAll(".option");
+            buttons.forEach(b => b.disabled = true);
+
+            const isCorrect = index === q.answer;
+            if (isCorrect) score++;
+            results.push({ topic: q.topic, correct: isCorrect });
+
+            buttons[q.answer].classList.add("correct");
+            if (!isCorrect) buttons[index].classList.add("wrong");
+
+            const fb = el("feedback");
+            fb.className = "feedback show " + (isCorrect ? "ok" : "bad");
+            fb.textContent = (isCorrect ? "To'g'ri! " : "Noto'g'ri. ") + q.explanation;
+
+            el("nextBtn").disabled = false;
+            el("scoreNow").textContent = `To'g'ri: ${score}`;
+        }
+
+        function next() {
+            if (!answered) return;
+            current++;
+            if (current < questions.length) {
+                render();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            el("quiz").classList.add("hidden");
+            el("result").classList.remove("hidden");
+            el("bar").style.width = "100%";
+
+            const percent = Math.round(score / questions.length * 100);
+            el("finalScore").textContent = `${score} / ${questions.length} (${percent}%)`;
+
+            let msg;
+            if (percent >= 90) msg = "Ajoyib! CSS mavzularini juda yaxshi o'zlashtirgansiz.";
+            else if (percent >= 70) msg = "Yaxshi natija. Xato qilgan mavzularingizni qayta ko'rib chiqing.";
+            else if (percent >= 50) msg = "Qoniqarli. Selectorlar, positioning va units bo'yicha mashq qiling.";
+            else msg = "Mavzularni qayta takrorlash tavsiya etiladi.";
+            el("message").textContent = msg;
+
+            const byTopic = {};
+            results.forEach(r => {
+                if (!byTopic[r.topic]) byTopic[r.topic] = { total: 0, ok: 0 };
+                byTopic[r.topic].total++;
+                if (r.correct) byTopic[r.topic].ok++;
+            });
+
+            const table = el("breakdown");
+            table.innerHTML = "";
+            Object.keys(byTopic).forEach(topic => {
+                const row = document.createElement("tr");
+                const name = document.createElement("td");
+                name.textContent = topic;
+                const val = document.createElement("td");
+                val.textContent = `${byTopic[topic].ok} / ${byTopic[topic].total}`;
+                row.append(name, val);
+                table.appendChild(row);
+            });
+        }
+
+        function restart() {
+            current = 0;
+            score = 0;
+            results.length = 0;
+            el("result").classList.add("hidden");
+            el("quiz").classList.remove("hidden");
+            render();
+        }
+
+        el("nextBtn").addEventListener("click", next);
+        el("restartBtn").addEventListener("click", restart);
+
+        render();
+    </script>
+</body>
+
+</html>
